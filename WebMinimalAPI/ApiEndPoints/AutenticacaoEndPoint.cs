@@ -12,13 +12,15 @@ namespace WebMinimalAPI.ApiEndPoints
             var issuer = app.Configuration["Jwt:Issuer"];
             var audience = app.Configuration["Jwt:Audience"];
             var key = app.Configuration["Jwt:Key"];
+            var demoUser = app.Configuration["DemoUser:UserName"];
+            var demoPassword = app.Configuration["DemoUser:Password"];
 
             app.MapPost("/login", [AllowAnonymous] (UserModel userModel, ITokenService tokenService) =>
             {
                 if (userModel is null)
                     return Results.BadRequest("Login Inválido");
 
-                if (userModel.UserName == "Elliot" && userModel.Password == "mrRobot")
+                if (demoPassword is { Length: > 0 } && userModel.UserName == demoUser && userModel.Password == demoPassword)
                 {
                     var tokenString = tokenService.GerarToken(key, issuer, audience, userModel);
 
